@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Courses - وجّهني</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <main>
+        <h1>Recommended Courses</h1>
+
+        <p>Courses selected based on your latest skill assessment.</p>
+
+        {% if assessment %}
+
+            <h2>Your Skill Scores</h2>
+
+            <p>Python: {{ assessment.python_score }}/5</p>
+            <p>Computer Skills: {{ assessment.computer_score }}/5</p>
+            <p>English: {{ assessment.english_score }}/5</p>
+            <p>Problem Solving: {{ assessment.problem_solving_score }}/5</p>
+
+            <h2>Your Recommended Courses</h2>
+
+            {% if recommendations %}
+
+                {% for course in recommendations %}
+
+                    <div>
+                        <h3>{{ course.title }}</h3>
+
+                        <p>{{ course.description }}</p>
+
+                        <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer">
+                            Start Learning
+                        </a>
+                    </div>
+
+                    <hr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    Great job! Your current scores are strong.
+                    Explore advanced courses to develop your skills further.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <h2>No Assessment Found</h2>
+
+            <p>Complete your Skill Assessment to receive recommendations.</p>
+
+            <button onclick="location.href='/assessment'">
+                Start Skill Assessment
+            </button>
+
+        {% endif %}
+
+        <br><br>
+
+        <button onclick="location.href='/dashboard'">
+            Back to Dashboard
+        </button>
+
+    </main>
+</body>
+</html>
