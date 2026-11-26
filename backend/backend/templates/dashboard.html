@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - وجّهني</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{% if sensory_mode %}sensory-friendly{% endif %} {% if simple_mode %}simple-interface{% endif %}">
+
+    <main>
+        <h1>Welcome, {{ user_name }}!</h1>
+
+        <p>Welcome to your وجّهني Dashboard.</p>
+
+        <h2>Your Career Journey</h2>
+
+        <div>
+            <button onclick="location.href='/assessment'">
+                Skill Assessment
+            </button>
+
+            <button onclick="location.href='/build-cv'">
+                Build Your CV
+            </button>
+
+            <button onclick="location.href='/my-cv'">
+                My CV
+            </button>
+
+            <button onclick="location.href='/profile'">
+                My Profile
+            </button>
+
+            <button onclick="location.href='/courses'">
+                Recommended Courses
+            </button>
+
+            <button onclick="location.href='/assessment-history'">
+                Assessment History
+            </button>
+
+            <button onclick="location.href='/jobs'">
+                Job Opportunities
+            </button>
+
+            <button onclick="location.href='/my-applications'">
+                My Applications
+            </button>
+
+            <button onclick="location.href='/accessibility-settings'">
+                Accessibility Settings
+            </button>
+
+            <button onclick="location.href='/routine-support'">
+                My Daily Routine
+            </button>
+        </div>
+
+        <br>
+
+        <a href="/logout">Logout</a>
+    </main>
+
+</body>
+</html>
+
+
