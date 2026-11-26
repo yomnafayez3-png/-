@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment History - وجّهني</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main>
+    <h1>Assessment History</h1>
+    <p>Welcome, {{ user_name }}!</p>
+    <h2>Your Previous Assessments</h2>
+
+    {% if assessments %}
+        {% for assessment in assessments %}
+            <section>
+                <h3>Attempt {{ loop.index }}</h3>
+                <p>Date: {{ assessment.created_at }}</p>
+
+                <h3>Self-Assessment Results</h3>
+                <p>Python: {{ assessment.python_score }}/5</p>
+                <p>Computer Skills: {{ assessment.computer_score }}/5</p>
+                <p>English: {{ assessment.english_score }}/5</p>
+                <p>Problem Solving: {{ assessment.problem_solving_score }}/5</p>
+                <p>Career Interest: {{ assessment.career_interest }}</p>
+                <h3>Self-Assessment Average:
+                    {{ "%.2f"|format(assessment.average_score) }}/5
+                </h3>
+
+                <hr>
+
+                <h3>Practical Assessment Results</h3>
+
+                {% if assessment.practical_average_score is not none %}
+                    <p>Python: {{ assessment.practical_python_score }}</p>
+                    <p>Computer Skills: {{ assessment.practical_computer_score }}</p>
+                    <p>English: {{ assessment.practical_english_score }}</p>
+                    <p>Problem Solving: {{ assessment.practical_problem_solving_score }}</p>
+                    <h3>Practical Average:
+                        {{ "%.2f"|format(assessment.practical_average_score) }}%
+                    </h3>
+                {% else %}
+                    <p>Practical assessment has not been completed yet.</p>
+                {% endif %}
+
+                <hr>
+            </section>
+        {% endfor %}
+    {% else %}
+        <p>You have not completed any assessments yet.</p>
+    {% endif %}
+
+    <a href="/assessment">Take a New Assessment</a>
+    <br><br>
+    <a href="/dashboard">Back to Dashboard</a>
+</main>
+</body>
+</html>
