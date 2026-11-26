@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Job Opportunities - وجّهني</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main>
+
+    <h1>Job Opportunities</h1>
+
+    <p>
+        Explore career opportunities based on your skills and interests.
+        All available opportunities are displayed below.
+    </p>
+
+    {% if assessment %}
+        <p>
+            Recommendations are based on your latest Skill Assessment.
+        </p>
+    {% else %}
+        <p>
+            Complete your Skill Assessment to receive personalized job recommendations.
+        </p>
+    {% endif %}
+
+    <hr>
+
+    <h2>Explore Job Platforms</h2>
+
+    <div class="job-platforms">
+
+        <div class="job-card">
+            <h3>Bayt</h3>
+            <p>Explore traditional job opportunities in the Middle East.</p>
+            <a href="https://www.bayt.com/"
+               target="_blank" rel="noopener noreferrer">
+                Visit Bayt
+            </a>
+        </div>
+
+        <div class="job-card">
+            <h3>GulfTalent</h3>
+            <p>Find professional jobs across the Gulf region.</p>
+            <a href="https://www.gulftalent.com/jobs"
+               target="_blank" rel="noopener noreferrer">
+                Visit GulfTalent
+            </a>
+        </div>
+
+        <div class="job-card">
+            <h3>Mostaql - مستقل</h3>
+            <p>Find freelance projects and work with clients.</p>
+            <a href="https://mostaql.com/"
+               target="_blank" rel="noopener noreferrer">
+                Visit Mostaql
+            </a>
+        </div>
+
+        <div class="job-card">
+            <h3>Khamsat - خمسات</h3>
+            <p>Offer your services and work online.</p>
+            <a href="https://khamsat.com/"
+               target="_blank" rel="noopener noreferrer">
+                Visit Khamsat
+            </a>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h2>All Available Opportunities</h2>
+
+<div class="job-filters">
+    <input
+        type="text"
+        id="jobSearch"
+        placeholder="Search by job title or company..."
+    >
+
+    <select id="fieldFilter">
+        <option value="">All Fields</option>
+        <option value="technology">Technology</option>
+        <option value="engineering">Engineering</option>
+        <option value="data analysis">Data Analysis</option>
+        <option value="design">Design</option>
+        <option value="business">Business</option>
+        <option value="science">Science</option>
+
+    </select>
+    
+<select id="workTypeFilter">
+    <option value="">All Work Types</option>
+    <option value="remote">Remote</option>
+    <option value="on-site">On-site</option>
+    <option value="hybrid">Hybrid</option>
+</select>
+
+</div>
+
+    {% if recommendations %}
+
+        {% for item in recommendations %}
+
+            <div class="job-card job-opportunity">
+
+                {% if item.recommended %}
+                    <h3>⭐ Recommended for You</h3>
+                    <p>
+                        <strong>Match Score:</strong>
+                        {{ item.match_score }}%
+                    </p>
+                {% endif %}
+
+                <h3>{{ item.job.title }}</h3>
+                <a href="{{ url_for('job_details', job_id=item.job.id) }}">
+                        View Details
+                </a>
+                <p>
+                    <strong>Company:</strong>
+                    {{ item.job.company }}
+                </p>
+
+                <p>
+                    <strong>Field:</strong>
+                    {{ item.job.field }}
+                </p>
+
+                <p>
+                    <strong>Level:</strong>
+                    {{ item.job.level or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Skills:</strong>
+                    {{ item.job.required_skills or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Work Type:</strong>
+                    {{ item.job.work_type or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ item.job.location or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ item.job.description or "No description available." }}
+                </p>
+
+                {% if item.job.application_link %}
+                    <a href="{{ item.job.application_link }}"
+                       target="_blank" rel="noopener noreferrer">
+                        Apply on External Website
+                    </a>
+                {% else %}
+                    <form action="{{ url_for('apply_job', job_id=item.job.id) }}"
+                          method="POST">
+                        <button type="submit">Save Application</button>
+                    </form>
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No job opportunities are currently available.</p>
+
+    {% endif %}
+
+    <br>
+
+    <button type="button" onclick="location.href='/dashboard'">
+        Back to Dashboard
+    </button>
+
+</main>
+<script>
+
+    
+
+const jobSearch = document.getElementById("jobSearch");
+const fieldFilter = document.getElementById("fieldFilter");
+const workTypeFilter = document.getElementById("workTypeFilter");
+
+const jobCards = document.querySelectorAll(".job-opportunity");
+
+function filterJobs() {
+    const searchValue = jobSearch.value.toLowerCase().trim();
+    const selectedField = fieldFilter.value.toLowerCase();
+    const selectedWorkType = workTypeFilter.value.toLowerCase();
+
+    jobCards.forEach(function (card) {
+        const jobText = card.textContent.toLowerCase();
+
+        const matchesSearch = jobText.includes(searchValue);
+
+        const matchesField =
+            selectedField === "" || jobText.includes(selectedField);
+
+        const matchesWorkType =
+            selectedWorkType === "" || jobText.includes(selectedWorkType);
+
+        card.style.display =
+            matchesSearch && matchesField && matchesWorkType
+                ? ""
+                : "none";
+    });
+}
+
+jobSearch.addEventListener("input", filterJobs);
+fieldFilter.addEventListener("change", filterJobs);
+workTypeFilter.addEventListener("change", filterJobs);
+
+
+     
+</script>
+</body>
+</html>
+

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details - وجّهني</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main>
+
+    <h1>{{ job.title }}</h1>
+
+    <section class="job-card">
+        <h2>General Information</h2>
+
+        <p><strong>Company:</strong> {{ job.company }}</p>
+        <p><strong>Field:</strong> {{ job.field }}</p>
+        <p><strong>Experience Level:</strong> {{ job.level or "Not specified" }}</p>
+        <p><strong>Location:</strong> {{ job.location or "Not specified" }}</p>
+        <p><strong>Work Type:</strong> {{ job.work_type or "Not specified" }}</p>
+    </section>
+
+    <section class="job-card">
+        <h2>Job Description</h2>
+        <p>{{ job.description or "No description available." }}</p>
+    </section>
+
+    <section class="job-card">
+        <h2>Required Skills</h2>
+        <p>{{ job.required_skills or "Not specified" }}</p>
+    </section>
+
+    <section class="job-card">
+        <h2>Work Environment Information</h2>
+
+        <p>
+            Before applying, you can contact the employer to ask about:
+        </p>
+
+        <ul>
+            <li>Noise levels and sensory conditions.</li>
+            <li>Work schedule and daily routine.</li>
+            <li>Availability of written instructions.</li>
+            <li>Communication methods and meeting expectations.</li>
+            <li>Possible workplace accommodations.</li>
+        </ul>
+
+        <p>
+            Workplace conditions have not been verified byوجّهني .
+            Users can ask employers about their individual needs.
+        </p>
+    </section>
+
+    <section class="job-card">
+        <h2>Application</h2>
+
+        {% if job.application_link %}
+            <a href="{{ job.application_link }}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Apply on External Website
+            </a>
+        {% else %}
+            <form action="{{ url_for('apply_job', job_id=job.id) }}"
+                  method="POST">
+                <button type="submit">Save Application</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <br>
+
+    <button type="button" onclick="location.href='/jobs'">
+        Back to Jobs
+    </button>
+
+</main>
+</body>
+</html>

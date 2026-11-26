@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accessibility Settings - وجّهني</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Autism Accessibility Settings</h1>
+
+        <p>
+            Customize your experience according to your personal needs.
+        </p>
+
+        <form method="POST">
+
+            <h3>Interface Preferences</h3>
+
+            <label>
+                <input type="checkbox" name="simple_interface"
+                {% if settings.simple_interface %}checked{% endif %}>
+                Simple Interface
+            </label>
+
+            <br><br>
+
+            <label>
+                <input type="checkbox" name="sensory_friendly_mode"
+                {% if settings.sensory_friendly_mode %}checked{% endif %}>
+                Sensory-Friendly Mode
+            </label>
+
+            <br><br>
+
+            <label>
+                <input type="checkbox" name="visual_guidance"
+                {% if settings.visual_guidance %}checked{% endif %}>
+                Visual Guidance
+            </label>
+
+            <br><br>
+
+            <label>
+                <input type="checkbox" name="routine_support"
+                {% if settings.routine_support %}checked{% endif %}>
+                Routine Support
+            </label>
+
+            <h3>Communication Style</h3>
+
+            <select name="communication_style">
+                <option value="Clear and Simple"
+                {% if settings.communication_style == "Clear and Simple" %}selected{% endif %}>
+                    Clear and Simple
+                </option>
+
+                <option value="Detailed"
+                {% if settings.communication_style == "Detailed" %}selected{% endif %}>
+                    Detailed
+                </option>
+            </select>
+
+            <br><br>
+
+            <button type="submit">Save Settings</button>
+
+        </form>
+
+        <br>
+
+        <a href="/dashboard">Back to Dashboard</a>
+    </div>
+</body>
+</html>

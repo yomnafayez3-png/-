@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Daily Routine - وجّهني</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<main>
+    <h1>My Daily Routine</h1>
+
+    <p>Organize your day one task at a time.</p>
+
+    <h2>Add a New Task</h2>
+
+    <form method="POST">
+
+        <label for="title">Task Name</label>
+        <input type="text"
+               id="title"
+               name="title"
+               placeholder="Example: Study Python"
+               required>
+
+        <label for="description">Task Description</label>
+        <input type="text"
+               id="description"
+               name="description"
+               placeholder="Describe your task">
+
+        <button type="submit">Add Task</button>
+
+    </form>
+
+    <h2>My Tasks</h2>
+
+    {% if tasks %}
+
+        {% for task in tasks %}
+
+        <div class="routine-task">
+
+            <h3>{{ task.title }}</h3>
+
+            <p>{{ task.description }}</p>
+
+            {% if task.is_completed %}
+                <p>Completed</p>
+            {% else %}
+                <p>Not Completed</p>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('complete_task', task_id=task.id) }}">
+
+                <button type="submit">
+                    {% if task.is_completed %}
+                        Mark as Not Completed
+                    {% else %}
+                        Mark as Completed
+                    {% endif %}
+                </button>
+
+            </form>
+<form method="POST"
+      action="{{ url_for('delete_task', task_id=task.id) }}"
+      onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+    <button type="submit">
+        Delete Task
+    </button>
+
+</form>
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No tasks yet. Add your first task!</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+</main>
+
+</body>
+</html>

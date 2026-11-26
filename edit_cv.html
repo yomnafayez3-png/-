@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit CV - وجّهني</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <main class="cv-container">
+        <h1>Edit Your CV</h1>
+        <p>Update your information and save your changes.</p>
+
+        <form method="POST" action="/edit-cv">
+
+            <h2>Personal Information</h2>
+
+            <label>Full Name</label>
+            <input type="text" name="full_name" value="{{ cv.full_name }}" required>
+
+            <label>Email</label>
+            <input type="email" name="email" value="{{ cv.email }}" required>
+
+            <label>Phone Number</label>
+            <input type="text" name="phone" value="{{ cv.phone or '' }}">
+
+            <label>Address</label>
+            <input type="text" name="address" value="{{ cv.address or '' }}">
+
+            <h2>Education</h2>
+
+            <label>University</label>
+            <input type="text" name="university" value="{{ cv.university or '' }}">
+
+            <label>Faculty</label>
+            <input type="text" name="faculty" value="{{ cv.faculty or '' }}">
+
+            <label>Department</label>
+            <input type="text" name="department" value="{{ cv.department or '' }}">
+
+            <label>Graduation Year</label>
+            <input type="text" name="graduation_year" value="{{ cv.graduation_year or '' }}">
+
+            <h2>Skills</h2>
+
+            <label>Technical Skills</label>
+            <textarea name="technical_skills">{{ cv.technical_skills or '' }}</textarea>
+
+            <label>Soft Skills</label>
+            <textarea name="soft_skills">{{ cv.soft_skills or '' }}</textarea>
+
+            <h2>Languages</h2>
+
+            <label>Languages</label>
+            <textarea name="languages">{{ cv.languages or '' }}</textarea>
+
+            <h2>Projects</h2>
+
+            <label>Projects</label>
+            <textarea name="projects">{{ cv.projects or '' }}</textarea>
+
+            <h2>Experience and Training</h2>
+
+            <label>Experience</label>
+            <textarea name="experience">{{ cv.experience or '' }}</textarea>
+
+            <button type="submit">Update CV</button>
+        </form>
+
+        <br>
+        <a href="/my-cv">Back to My CV</a>
+        <br><br>
+        <a href="/dashboard">Back to Dashboard</a>
+    </main>
+</body>
+</html>

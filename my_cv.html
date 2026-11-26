@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My CV - وجّهني</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="cv-container">
+
+        <h1>My Professional CV</h1>
+
+        <section>
+            <h2>Personal Information</h2>
+            <p><strong>Name:</strong> {{ cv.full_name }}</p>
+            <p><strong>Email:</strong> {{ cv.email }}</p>
+            <p><strong>Phone:</strong> {{ cv.phone }}</p>
+            <p><strong>Address:</strong> {{ cv.address }}</p>
+        </section>
+
+        <section>
+            <h2>Education</h2>
+            <p><strong>University:</strong> {{ cv.university }}</p>
+            <p><strong>Faculty:</strong> {{ cv.faculty }}</p>
+            <p><strong>Department:</strong> {{ cv.department }}</p>
+            <p><strong>Graduation Year:</strong> {{ cv.graduation_year }}</p>
+        </section>
+
+        <section>
+            <h2>Technical Skills</h2>
+            <p>{{ cv.technical_skills }}</p>
+        </section>
+
+        <section>
+            <h2>Soft Skills</h2>
+            <p>{{ cv.soft_skills }}</p>
+        </section>
+
+        <section>
+            <h2>Languages</h2>
+            <p>{{ cv.languages }}</p>
+        </section>
+
+        <section>
+            <h2>Projects</h2>
+            <p>{{ cv.projects }}</p>
+        </section>
+
+        <section>
+            <h2>Experience and Training</h2>
+            <p>{{ cv.experience }}</p>
+        </section>
+
+        
+<button onclick="location.href='/edit-cv'">
+    Edit CV
+</button>
+
+<button onclick="window.print()">
+    Print / Save as PDF
+</button>
+
+<br><br>
+
+<a href="/dashboard">Back to Dashboard</a>
+
+    </main>
+
+</body>
+</html>
+

@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Assessment -وجّهني </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main>
+
+    <h1>Skill Assessment</h1>
+
+    {% if visual_guidance %}
+    <div class="visual-guidance">
+        <h2>How to Complete Your Assessment</h2>
+
+        <div class="guidance-step">
+            <span>1</span>
+            <p>Read each question carefully.</p>
+        </div>
+
+        <div class="guidance-step">
+            <span>2</span>
+            <p>Choose the answer that describes your skills.</p>
+        </div>
+
+        <div class="guidance-step">
+            <span>3</span>
+            <p>Complete the practical tasks.</p>
+        </div>
+
+        <div class="guidance-step">
+            <span>4</span>
+            <p>Review your answers and submit.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <p>Welcome, {{ user_name }}!</p>
+
+    <p>
+        This assessment helps you understand your skills
+        and explore suitable career opportunities.
+    </p>
+
+    <!-- PART 1: SELF ASSESSMENT -->
+
+    <form id="assessmentForm">
+
+        <h2>Part 1: Self-Assessment</h2>
+
+        <p>Rate your skills from 1 to 5.</p>
+
+        <h3>1. Technical Skills</h3>
+
+        <label for="python">How would you rate your Python skills?</label>
+        <select id="python" name="python" required>
+            <option value="">Choose your level</option>
+            <option value="1">Beginner</option>
+            <option value="2">Basic</option>
+            <option value="3">Intermediate</option>
+            <option value="4">Advanced</option>
+            <option value="5">Expert</option>
+        </select>
+
+        <label for="computer">How would you rate your computer skills?</label>
+        <select id="computer" name="computer" required>
+            <option value="">Choose your level</option>
+            <option value="1">Beginner</option>
+            <option value="2">Basic</option>
+            <option value="3">Intermediate</option>
+            <option value="4">Advanced</option>
+            <option value="5">Expert</option>
+        </select>
+
+        <h3>2. Communication Skills</h3>
+
+        <label for="english">How would you rate your English skills?</label>
+        <select id="english" name="english" required>
+            <option value="">Choose your level</option>
+            <option value="1">Beginner</option>
+            <option value="2">Basic</option>
+            <option value="3">Intermediate</option>
+            <option value="4">Advanced</option>
+            <option value="5">Expert</option>
+        </select>
+
+        <h3>3. Problem Solving</h3>
+
+        <label for="problem_solving">
+            How would you rate your problem-solving skills?
+        </label>
+
+        <select id="problem_solving"
+                name="problem_solving" required>
+            <option value="">Choose your level</option>
+            <option value="1">Beginner</option>
+            <option value="2">Basic</option>
+            <option value="3">Intermediate</option>
+            <option value="4">Advanced</option>
+            <option value="5">Expert</option>
+        </select>
+
+        <h3>4. Career Interests</h3>
+
+        <label for="career">Which career field interests you?</label>
+
+        <select id="career" name="career" required>
+            <option value="">Choose a field</option>
+            <option value="Technology">Technology</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Business">Business</option>
+            <option value="Science">Science</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Submit Self-Assessment</button>
+
+        <p id="assessmentMessage"></p>
+
+    </form>
+
+    <hr>
+
+    <!-- PART 2: PRACTICAL TEST -->
+
+    <section id="practicalTest">
+
+        <h2>Part 2: Practical Skills Test</h2>
+
+        <p>
+            Answer the following practical questions.
+            Each question tests a different skill.
+        </p>
+
+        <!-- PYTHON -->
+
+        <h3>Task 1: Python Skills</h3>
+
+        <p>What will be the output of this Python code?</p>
+
+        <pre>
+x = 5
+y = 3
+print(x + y)
+        </pre>
+
+        <label for="practical_python">Choose your answer:</label>
+
+        <select id="practical_python">
+            <option value="">Choose an answer</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+            <option value="15">15</option>
+            <option value="53">53</option>
+        </select>
+
+        <!-- COMPUTER -->
+
+        <h3>Task 2: Computer Skills</h3>
+
+        <p>
+            Which Excel formula calculates the average
+            of cells A1 to A5?
+        </p>
+
+        <label for="practical_computer">Choose your answer:</label>
+
+        <select id="practical_computer">
+            <option value="">Choose an answer</option>
+            <option value="SUM">=SUM(A1:A5)</option>
+            <option value="AVERAGE">=AVERAGE(A1:A5)</option>
+            <option value="MAX">=MAX(A1:A5)</option>
+            <option value="COUNT">=COUNT(A1:A5)</option>
+        </select>
+
+        <!-- ENGLISH -->
+
+        <h3>Task 3: English Skills</h3>
+
+        <p>
+            Read the sentence:
+            "Please submit your report before Monday."
+        </p>
+
+        <p>When should you submit the report?</p>
+
+        <label for="practical_english">Choose your answer:</label>
+
+        <select id="practical_english">
+            <option value="">Choose an answer</option>
+            <option value="Monday">Before Monday</option>
+            <option value="Friday">After Friday</option>
+            <option value="Wednesday">On Wednesday</option>
+            <option value="Anytime">Anytime</option>
+        </select>
+
+        <!-- PROBLEM SOLVING -->
+
+        <h3>Task 4: Problem Solving</h3>
+
+        <p>
+            You have two tasks:
+            <br>
+            Task A: Due tomorrow.
+            <br>
+            Task B: Due next week.
+            <br>
+            Which task should you complete first?
+        </p>
+
+        <label for="practical_problem_solving">
+            Choose your answer:
+        </label>
+
+        <select id="practical_problem_solving">
+            <option value="">Choose an answer</option>
+            <option value="A">Task A</option>
+            <option value="B">Task B</option>
+            <option value="Both">Both at the same time</option>
+            <option value="None">Neither task</option>
+        </select>
+
+        <br><br>
+
+        <button type="button" id="checkPractical">
+            Submit Practical Test
+        </button>
+
+        <div id="practicalResult" aria-live="polite"></div>
+
+    </section>
+
+    <br>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+document.getElementById("checkPractical").addEventListener("click", async function () {
+
+    const answers = {
+        practical_python: "8",
+        practical_computer: "AVERAGE",
+        practical_english: "Monday",
+        practical_problem_solving: "A"
+    };
+
+    let score = 0;
+    let completed = 0;
+
+    for (const question in answers) {
+
+        const selected = document.getElementById(question).value;
+
+        if (selected === "") {
+            document.getElementById("practicalResult").textContent =
+                "Please answer all practical questions before submitting.";
+            return;
+        }
+
+        completed++;
+
+        if (selected === answers[question]) {
+            score++;
+        }
+    }
+
+   
+const percentage = (score / completed) * 100;
+
+const resultBox = document.getElementById("practicalResult");
+
+try {
+    const response = await fetch("/save_practical_assessment", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            python: document.getElementById("practical_python").value,
+            computer: document.getElementById("practical_computer").value,
+            english: document.getElementById("practical_english").value,
+            problem_solving: document.getElementById("practical_problem_solving").value
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        resultBox.textContent = data.message || "Could not save your result.";
+        return;
+    }
+
+    let message = "";
+
+    if (score === 4) {
+        message = "Excellent work! You answered all tasks correctly.";
+    } else if (score >= 2) {
+        message = "Good effort! Keep practicing to develop your skills.";
+    } else {
+        message = "Every attempt is a learning opportunity. You can practice and try again.";
+    }
+
+    resultBox.innerHTML = `
+        <h3>Your Practical Test Results</h3>
+        <p>Correct Answers: ${score} / ${completed}</p>
+        <p>Practical Score: ${percentage}%</p>
+        <p>${message}</p>
+        <p>Result saved successfully!</p>
+    `;
+
+} catch (error) {
+    resultBox.textContent = "Connection error. Please try again.";
+}
+
+
+});
+</script>
+
+</body>
+</html>
+
