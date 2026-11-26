@@ -1114,7 +1114,10 @@ def add_more_jobs():
         app.logger.exception("Adding new jobs failed")
         return "Could not add new jobs. Check the terminal."
 
-# Run Application
+# Ensure missing tables are created when Gunicorn starts the app.
+with app.app_context():
+    db.create_all()
+
 # Run Application
 if __name__ == "__main__":
     with app.app_context():
