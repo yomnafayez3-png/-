@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications - وجّهني </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <main>
+
+        <h1>My Applications</h1>
+
+        <p>Track the jobs you have applied for.</p>
+
+        <h2>Application History</h2>
+
+        {% if applications %}
+
+            {% for application, job in applications %}
+
+                <div class="job-card">
+
+                    <h3>{{ job.title }}</h3>
+
+                    <p>
+                        <strong>Company:</strong>
+                        {{ job.company }}
+                    </p>
+
+                    <p>
+                        <strong>Field:</strong>
+                        {{ job.field }}
+                    </p>
+
+                    <p>
+                        <strong>Current Status:</strong>
+                        {{ application.status }}
+                    </p>
+
+                    <form action="{{ url_for('update_application_status', application_id=application.id) }}"
+                          method="POST">
+
+                        <label for="status-{{ application.id }}">
+                            Update Application Status:
+                        </label>
+
+                        <select name="status"
+                                id="status-{{ application.id }}">
+
+                            <option value="Pending"
+                                {% if application.status == "Pending" %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Accepted"
+                                {% if application.status == "Accepted" %}selected{% endif %}>
+                                Accepted
+                            </option>
+
+                            <option value="Rejected"
+                                {% if application.status == "Rejected" %}selected{% endif %}>
+                                Rejected
+                            </option>
+
+                        </select>
+
+                        <button type="submit">
+                            Update Status
+                        </button>
+
+                    </form>
+
+                    <p>
+                        <strong>Applied At:</strong>
+                        {{ application.applied_at }}
+                    </p>
+
+                    <form action="{{ url_for('delete_application', application_id=application.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Are you sure you want to remove this application?');">
+
+                        <button type="submit">
+                            Remove Application
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You have not applied for any jobs yet.</p>
+
+        {% endif %}
+
+        <br>
+
+        <button type="button"
+                onclick="location.href='/jobs'">
+            Back to Job Opportunities
+        </button>
+
+        <button type="button"
+                onclick="location.href='/dashboard'">
+            Back to Dashboard
+        </button>
+
+    </main>
+
+</body>
+
+</html>
+
+
