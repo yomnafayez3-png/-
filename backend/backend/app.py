@@ -1,14 +1,20 @@
+
+import os
+
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, session, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
-import os
+
 load_dotenv()
+
 app = Flask(__name__)
 
 # Session security
-import os
-app.secret_key = os.environ.get("SECRET_KEY", "temporary-local-key")
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "temporary-local-key"
+)
 
 # Database configuration
 os.makedirs(app.instance_path, exist_ok=True)
@@ -16,17 +22,28 @@ os.makedirs(app.instance_path, exist_ok=True)
 database_url = os.environ.get("DATABASE_URL")
 
 if database_url:
-    app.config["SQLALCHEMY_DATABASE_URI"] = database_url.replace(
+    database_url = database_url.replace(
         "postgres://", "postgresql://", 1
     )
+
+    database_url = database_url.replace(
+        "postgresql://", "postgresql+psycopg2://", 1
+    )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+
 else:
     app.config["SQLALCHEMY_DATABASE_URI"] = (
-        "sqlite:///" + os.path.join(app.instance_path, "abilitypath.db")
+        "sqlite:///" + os.path.join(
+            app.instance_path,
+            "abilitypath.db"
+        )
     )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
 
 # User Model
 class User(db.Model):
@@ -34,6 +51,7 @@ class User(db.Model):
     full_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
+
 
 class CV(db.Model):
     id = db.Column(db.Integer, primary_key=True)
