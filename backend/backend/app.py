@@ -14,7 +14,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "temporary-local-key")
 
 # Database configuration
-os.makedirs(app.instance_path, exist_ok=True)
+
 
 database_url = os.environ.get("DATABASE_URL")
 
