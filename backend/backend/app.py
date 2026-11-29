@@ -1,3 +1,4 @@
+
 import os
 
 from dotenv import load_dotenv
@@ -10,10 +11,7 @@ load_dotenv()
 app = Flask(__name__)
 
 # Session security
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "temporary-local-key"
-)
+app.secret_key = os.environ.get("SECRET_KEY", "temporary-local-key")
 
 # Database configuration
 os.makedirs(app.instance_path, exist_ok=True)
@@ -21,19 +19,15 @@ os.makedirs(app.instance_path, exist_ok=True)
 database_url = os.environ.get("DATABASE_URL")
 
 if database_url:
-    database_url = database_url.replace(
-        "postgres://", "postgresql://", 1
-    )
-    database_url = database_url.replace(
-        "postgresql://", "postgresql+psycopg2://", 1
-    )
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+    if database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+psycopg2://", 1
+        )
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 else:
     app.config["SQLALCHEMY_DATABASE_URI"] = (
-        "sqlite:///" + os.path.join(
-            app.instance_path,
-            "abilitypath.db"
-        )
+        "sqlite:///" + os.path.join(app.instance_path, "abilitypath.db")
     )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -41,7 +35,10 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
-# User Model
+# =========================
+# DATABASE MODELS
+# =========================
+
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(100), nullable=False)
@@ -51,12 +48,7 @@ class User(db.Model):
 
 class CV(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
     full_name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(150), nullable=False)
@@ -73,9 +65,10 @@ class CV(db.Model):
     languages = db.Column(db.Text)
     projects = db.Column(db.Text)
     experience = db.Column(db.Text)
+
+
 class Job(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     title = db.Column(db.String(150), nullable=False)
     company = db.Column(db.String(150), nullable=False)
     field = db.Column(db.String(100), nullable=False)
@@ -86,40 +79,22 @@ class Job(db.Model):
     work_type = db.Column(db.String(50))
     location = db.Column(db.String(150))
     level = db.Column(db.String(50))
-
     application_link = db.Column(db.String(300))
 
 
 class Application(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    job_id = db.Column(db.Integer, db.ForeignKey("job.id"), nullable=False)
 
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
-
-    job_id = db.Column(
-        db.Integer,
-        db.ForeignKey("job.id"),
-        nullable=False
-    )
-
-    status = db.Column(
-        db.String(50),
-        default="Pending"
-    )
-
+    status = db.Column(db.String(50), default="Pending")
     applied_at = db.Column(
-        db.DateTime,
-        default=db.func.current_timestamp()
-        
+        db.DateTime, default=db.func.current_timestamp()
     )
-    
-    
+
+
 class AccessibilitySettings(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("user.id"),
@@ -127,64 +102,30 @@ class AccessibilitySettings(db.Model):
         nullable=False
     )
 
-    simple_interface = db.Column(
-        db.Boolean,
-        default=True
-    )
-
-    sensory_friendly_mode = db.Column(
-        db.Boolean,
-        default=True
-    )
-
-    visual_guidance = db.Column(
-        db.Boolean,
-        default=True
-    )
-
-    routine_support = db.Column(
-        db.Boolean,
-        default=False
-    )
-
+    simple_interface = db.Column(db.Boolean, default=True)
+    sensory_friendly_mode = db.Column(db.Boolean, default=True)
+    visual_guidance = db.Column(db.Boolean, default=True)
+    routine_support = db.Column(db.Boolean, default=False)
     communication_style = db.Column(
-        db.String(50),
-        default="Clear and Simple"
+        db.String(50), default="Clear and Simple"
     )
 
 
 class RoutineTask(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
     title = db.Column(db.String(150), nullable=False)
-
     description = db.Column(db.Text)
-
-    is_completed = db.Column(
-        db.Boolean,
-        default=False
-    )
-
+    is_completed = db.Column(db.Boolean, default=False)
     created_at = db.Column(
-        db.DateTime,
-        default=db.func.current_timestamp()
+        db.DateTime, default=db.func.current_timestamp()
     )
 
-# Assessment Model
+
 class Assessment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
     python_score = db.Column(db.Integer, nullable=False)
     computer_score = db.Column(db.Integer, nullable=False)
@@ -192,34 +133,32 @@ class Assessment(db.Model):
     problem_solving_score = db.Column(db.Integer, nullable=False)
 
     career_interest = db.Column(db.String(100), nullable=False)
-
     average_score = db.Column(db.Float, nullable=False)
+
     created_at = db.Column(
-        db.DateTime,
-        default=db.func.current_timestamp()
+        db.DateTime, default=db.func.current_timestamp()
     )
 
-    # Practical Assessment Scores
     practical_python_score = db.Column(db.Integer, nullable=True)
     practical_computer_score = db.Column(db.Integer, nullable=True)
     practical_english_score = db.Column(db.Integer, nullable=True)
     practical_problem_solving_score = db.Column(db.Integer, nullable=True)
     practical_average_score = db.Column(db.Float, nullable=True)
 
-# Home Page
+
+# =========================
+# HOME, SIGNUP AND LOGIN
+# =========================
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# Signup Page
 @app.route("/signup")
 def signup_page():
     return render_template("signup.html")
 
-
-# Register
 
 @app.route("/register", methods=["POST"])
 def register():
@@ -241,18 +180,16 @@ def register():
                 "message": "Password must be at least 8 characters"
             }), 400
 
-        existing_user = User.query.filter_by(email=email).first()
-
-        if existing_user:
+        if User.query.filter_by(email=email).first():
             return jsonify({"message": "Email already registered"}), 409
 
-        new_user = User(
+        user = User(
             full_name=full_name,
             email=email,
             password_hash=generate_password_hash(password)
         )
 
-        db.session.add(new_user)
+        db.session.add(user)
         db.session.commit()
 
         return jsonify({
@@ -262,18 +199,14 @@ def register():
     except Exception:
         db.session.rollback()
         app.logger.exception("Registration failed")
+        return jsonify({"message": "Registration failed"}), 500
 
-        return jsonify({
-            "message": "Registration failed. Check server error."
-        }), 500
 
-# Login Page
 @app.route("/login", methods=["GET"])
 def login_page():
     return render_template("login.html")
 
 
-# Login
 @app.route("/login", methods=["POST"])
 def login():
     data = request.get_json()
@@ -295,12 +228,12 @@ def login():
             "user": user.full_name
         }), 200
 
-    return jsonify({
-        "message": "Invalid email or password"
-    }), 401
+    return jsonify({"message": "Invalid email or password"}), 401
 
 
-# Dashboard
+# =========================
+# DASHBOARD AND ASSESSMENT
+# =========================
 
 @app.route("/dashboard")
 def dashboard():
@@ -311,12 +244,8 @@ def dashboard():
         user_id=session["user_id"]
     ).first()
 
-    sensory_mode = True
-    simple_mode = True
-
-    if settings:
-        sensory_mode = settings.sensory_friendly_mode
-        simple_mode = settings.simple_interface
+    sensory_mode = settings.sensory_friendly_mode if settings else True
+    simple_mode = settings.simple_interface if settings else True
 
     return render_template(
         "dashboard.html",
@@ -325,9 +254,6 @@ def dashboard():
         simple_mode=simple_mode
     )
 
-
-
-# Skill Assessment Page
 
 @app.route("/assessment")
 def assessment():
@@ -338,27 +264,80 @@ def assessment():
         user_id=session["user_id"]
     ).first()
 
-    visual_guidance = False
-
-    if settings:
-        visual_guidance = settings.visual_guidance
+    visual_guidance = settings.visual_guidance if settings else False
 
     return render_template(
         "assessment.html",
         user_name=session["user_name"],
         visual_guidance=visual_guidance
     )
-@app.route("/build-cv")
-def build_cv():
-    if "user_id" not in session:
-        return redirect("/login")
 
-    return render_template("build_cv.html")
-# Save Skill Assessment
+
+@app.route("/save_assessment", methods=["POST"])
+def save_assessment():
+    if "user_id" not in session:
+        return jsonify({"message": "Please login first."}), 401
+
+    try:
+        data = request.get_json()
+
+        if not data:
+            return jsonify({"message": "Invalid data"}), 400
+
+        python_score = int(data.get("python"))
+        computer_score = int(data.get("computer"))
+        english_score = int(data.get("english"))
+        problem_solving_score = int(data.get("problem_solving"))
+        career_interest = data.get("career", "").strip()
+
+        scores = [
+            python_score,
+            computer_score,
+            english_score,
+            problem_solving_score
+        ]
+
+        if any(score < 1 or score > 5 for score in scores):
+            return jsonify({
+                "message": "Scores must be between 1 and 5."
+            }), 400
+
+        if not career_interest:
+            return jsonify({
+                "message": "Please select a career field."
+            }), 400
+
+        average = sum(scores) / len(scores)
+
+        assessment_record = Assessment(
+            user_id=session["user_id"],
+            python_score=python_score,
+            computer_score=computer_score,
+            english_score=english_score,
+            problem_solving_score=problem_solving_score,
+            career_interest=career_interest,
+            average_score=average
+        )
+
+        db.session.add(assessment_record)
+        db.session.commit()
+
+        return jsonify({
+            "message": "Assessment saved successfully!",
+            "average": round(average, 2)
+        }), 200
+
+    except (ValueError, TypeError):
+        return jsonify({"message": "Please enter valid scores."}), 400
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Assessment save failed")
+        return jsonify({"message": "Could not save assessment."}), 500
+
 
 @app.route("/save_practical_assessment", methods=["POST"])
 def save_practical_assessment():
-
     if "user_id" not in session:
         return jsonify({"message": "Please login first"}), 401
 
@@ -387,23 +366,20 @@ def save_practical_assessment():
 
             scores[skill] = int(selected_answer == correct_answer)
 
-        assessment = Assessment.query.filter_by(
+        record = Assessment.query.filter_by(
             user_id=session["user_id"]
-        ).order_by(
-            Assessment.created_at.desc()
-        ).first()
+        ).order_by(Assessment.created_at.desc()).first()
 
-        if not assessment:
+        if not record:
             return jsonify({
                 "message": "Please complete Self-Assessment first"
             }), 400
 
-        assessment.practical_python_score = scores["python"]
-        assessment.practical_computer_score = scores["computer"]
-        assessment.practical_english_score = scores["english"]
-        assessment.practical_problem_solving_score = scores["problem_solving"]
-
-        assessment.practical_average_score = (
+        record.practical_python_score = scores["python"]
+        record.practical_computer_score = scores["computer"]
+        record.practical_english_score = scores["english"]
+        record.practical_problem_solving_score = scores["problem_solving"]
+        record.practical_average_score = (
             sum(scores.values()) / len(scores) * 100
         )
 
@@ -411,7 +387,7 @@ def save_practical_assessment():
 
         return jsonify({
             "message": "Practical assessment saved successfully!",
-            "score": assessment.practical_average_score
+            "score": record.practical_average_score
         }), 200
 
     except Exception:
@@ -421,18 +397,15 @@ def save_practical_assessment():
             "message": "Could not save practical assessment"
         }), 500
 
-# Assessment History Page
+
 @app.route("/assessment-history")
 def assessment_history():
-
     if "user_id" not in session:
         return redirect("/login")
 
     assessments = Assessment.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(
-        Assessment.created_at.desc()
-    ).all()
+    ).order_by(Assessment.created_at.desc()).all()
 
     return render_template(
         "assessment_history.html",
@@ -440,102 +413,124 @@ def assessment_history():
         assessments=assessments
     )
 
+
+# =========================
+# COURSES
+# =========================
+
 @app.route("/courses")
 def courses():
     if "user_id" not in session:
         return redirect("/login")
 
-    assessment = Assessment.query.filter_by(
+    record = Assessment.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(
-        Assessment.created_at.desc()
-    ).first()
+    ).order_by(Assessment.created_at.desc()).first()
 
     recommendations = []
 
-    if assessment:
+    if record:
+        course_data = {
+            "python": (
+                "Python Programming for Beginners",
+                "Learn Python basics, variables, loops and functions.",
+                "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-fundamentals/"
+            ),
+            "computer": (
+                "Digital Skills",
+                "Improve your digital and computer skills.",
+                "https://www.open.edu/openlearn/digital-computing"
+            ),
+            "english": (
+                "English Language Skills",
+                "Practice English grammar, vocabulary and communication.",
+                "https://learnenglish.britishcouncil.org/free-resources"
+            ),
+            "problem": (
+                "Problem Solving Practice",
+                "Develop logical thinking and analytical skills.",
+                "https://www.open.edu/openlearn/"
+            )
+        }
 
-        if assessment.python_score <= 3:
-            recommendations.append({
-                "title": "Python Programming for Beginners",
-                "description": "Learn Python basics, variables, loops and functions.",
-                "url": "https://learn.microsoft.com/en-us/training/paths/get-started-with-python-fundamentals/"
-            })
+        if record.python_score <= 3:
+            recommendations.append(dict(zip(
+                ("title", "description", "url"), course_data["python"]
+            )))
 
-        if assessment.computer_score <= 3:
-            recommendations.append({
-                "title": "Digital Skills",
-                "description": "Improve your digital and computer skills.",
-                "url": "https://www.open.edu/openlearn/digital-computing"
-            })
+        if record.computer_score <= 3:
+            recommendations.append(dict(zip(
+                ("title", "description", "url"), course_data["computer"]
+            )))
 
-        if assessment.english_score <= 3:
-            recommendations.append({
-                "title": "English Language Skills",
-                "description": "Practice English grammar, vocabulary and communication.",
-                "url": "https://learnenglish.britishcouncil.org/free-resources"
-            })
+        if record.english_score <= 3:
+            recommendations.append(dict(zip(
+                ("title", "description", "url"), course_data["english"]
+            )))
 
-        if assessment.problem_solving_score <= 3:
-            recommendations.append({
-                "title": "Problem Solving Practice",
-                "description": "Develop logical thinking and analytical skills.",
-                "url": "https://www.open.edu/openlearn/"
-            })
-        # Career Interest Recommendations
+        if record.problem_solving_score <= 3:
+            recommendations.append(dict(zip(
+                ("title", "description", "url"), course_data["problem"]
+            )))
 
-        if assessment.career_interest == "Technology":
-            recommendations.append({
-                "title": "IBM SkillsBuild - Technology Skills",
-                "description": "Explore technology, AI, cybersecurity and data skills.",
-                "url": "https://skillsbuild.org/"
-            })
+        career_courses = {
+            "Technology": (
+                "IBM SkillsBuild - Technology Skills",
+                "Explore technology, AI, cybersecurity and data skills.",
+                "https://skillsbuild.org/"
+            ),
+            "Engineering": (
+                "MIT OpenCourseWare - Engineering",
+                "Explore engineering and scientific courses.",
+                "https://ocw.mit.edu/"
+            ),
+            "Design": (
+                "Autodesk Design Learning",
+                "Explore design and 3D modeling learning resources.",
+                "https://www.autodesk.com/learn"
+            ),
+            "Business": (
+                "edX - Business Courses",
+                "Explore business and management courses.",
+                "https://www.edx.org/learn/business"
+            ),
+            "Science": (
+                "MIT OpenCourseWare - Science",
+                "Explore science and mathematics resources.",
+                "https://ocw.mit.edu/"
+            ),
+            "Other": (
+                "edX - Explore Courses",
+                "Explore different subjects and career fields.",
+                "https://www.edx.org/learn"
+            )
+        }
 
-        elif assessment.career_interest == "Engineering":
-            recommendations.append({
-                "title": "MIT OpenCourseWare - Engineering",
-                "description": "Explore engineering and scientific courses.",
-                "url": "https://ocw.mit.edu/"
-            })
+        career_course = career_courses.get(record.career_interest)
 
-        elif assessment.career_interest == "Design":
-            recommendations.append({
-                "title": "Autodesk Design Learning",
-                "description": "Explore design and 3D modeling learning resources.",
-                "url": "https://www.autodesk.com/learn"
-            })
+        if career_course:
+            recommendations.append(dict(zip(
+                ("title", "description", "url"), career_course
+            )))
 
-        elif assessment.career_interest == "Business":
-            recommendations.append({
-                "title": "edX - Business Courses",
-                "description": "Explore business and management courses.",
-                "url": "https://www.edx.org/learn/business"
-            })
-
-        elif assessment.career_interest == "Science":
-            recommendations.append({
-                "title": "MIT OpenCourseWare - Science",
-                "description": "Explore science and mathematics resources.",
-                "url": "https://ocw.mit.edu/"
-            })
-
-        elif assessment.career_interest == "Other":
-            recommendations.append({
-                "title": "edX - Explore Courses",
-                "description": "Explore different subjects and career fields.",
-                "url": "https://www.edx.org/learn"
-            })
     return render_template(
         "courses.html",
-        assessment=assessment,
+        assessment=record,
         recommendations=recommendations
     )
 
-# Logout
-@app.route("/logout")
-def logout():
-    session.clear()
-    return redirect("/login")
+
+# =========================
+# CV
+# =========================
+
+@app.route("/build-cv")
+def build_cv():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    return render_template("build_cv.html")
+
 
 @app.route("/save_cv", methods=["POST"])
 def save_cv():
@@ -564,19 +559,7 @@ def save_cv():
             projects=data.get("projects", "").strip(),
             experience=data.get("experience", "").strip()
         )
-        db.session.add(new_cv)
-        db.session.commit()
 
-        return jsonify({
-            "message": "CV saved successfully!"
-        }), 201
-
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("CV saving failed")
-        return jsonify({
-            "message": "Could not save CV"
-        }), 500
         db.session.add(new_cv)
         db.session.commit()
 
@@ -602,6 +585,7 @@ def my_cv():
 
     return render_template("my_cv.html", cv=cv)
 
+
 @app.route("/edit-cv", methods=["GET", "POST"])
 def edit_cv():
     if "user_id" not in session:
@@ -615,101 +599,85 @@ def edit_cv():
         return redirect("/build-cv")
 
     if request.method == "POST":
-        cv.full_name = request.form.get("full_name", "").strip()
-        cv.email = request.form.get("email", "").strip()
-        cv.phone = request.form.get("phone", "").strip()
-        cv.address = request.form.get("address", "").strip()
-        cv.university = request.form.get("university", "").strip()
-        cv.faculty = request.form.get("faculty", "").strip()
-        cv.department = request.form.get("department", "").strip()
-        cv.graduation_year = request.form.get("graduation_year", "").strip()
-        cv.technical_skills = request.form.get("technical_skills", "").strip()
-        cv.soft_skills = request.form.get("soft_skills", "").strip()
-        cv.languages = request.form.get("languages", "").strip()
-        cv.projects = request.form.get("projects", "").strip()
-        cv.experience = request.form.get("experience", "").strip()
+        fields = [
+            "full_name", "email", "phone", "address",
+            "university", "faculty", "department",
+            "graduation_year", "technical_skills",
+            "soft_skills", "languages", "projects", "experience"
+        ]
+
+        for field in fields:
+            setattr(cv, field, request.form.get(field, "").strip())
 
         db.session.commit()
-
         return redirect("/my-cv")
 
     return render_template("edit_cv.html", cv=cv)
 
 
+# =========================
+# JOBS AND APPLICATIONS
+# =========================
+
 @app.route("/jobs")
 def jobs():
-
     if "user_id" not in session:
         return redirect("/login")
 
-    jobs = Job.query.all()
+    all_jobs = Job.query.all()
 
-    assessment = Assessment.query.filter_by(
+    record = Assessment.query.filter_by(
         user_id=session["user_id"]
-    ).order_by(
-        Assessment.created_at.desc()
-    ).first()
+    ).order_by(Assessment.created_at.desc()).first()
 
     recommendations = []
 
-    if assessment:
-        for job in jobs:
+    for job in all_jobs:
+        match_score = 0
 
-            match_score = 0
-
+        if record:
             job_field = (job.field or "").lower()
             required_skills = (job.required_skills or "").lower()
-
-            career_interest = assessment.career_interest.lower()
+            career_interest = (record.career_interest or "").lower()
 
             if career_interest in job_field:
                 match_score += 40
 
-            if assessment.python_score >= 3 and "python" in required_skills:
+            if record.python_score >= 3 and "python" in required_skills:
                 match_score += 15
 
-            if assessment.computer_score >= 3 and (
-                "computer" in required_skills
-                or "excel" in required_skills
+            if record.computer_score >= 3 and (
+                "computer" in required_skills or "excel" in required_skills
             ):
                 match_score += 15
 
-            if assessment.english_score >= 3 and "english" in required_skills:
+            if record.english_score >= 3 and "english" in required_skills:
                 match_score += 15
 
-            if assessment.problem_solving_score >= 3 and (
+            if record.problem_solving_score >= 3 and (
                 "problem solving" in required_skills
                 or "analytical" in required_skills
             ):
                 match_score += 15
 
-            recommendations.append({
-                "job": job,
-                "match_score": match_score,
-                "recommended": match_score >= 40
-            })
+        recommendations.append({
+            "job": job,
+            "match_score": match_score,
+            "recommended": match_score >= 40
+        })
 
-        recommendations.sort(
-            key=lambda item: item["match_score"],
-            reverse=True
-        )
-
-    else:
-        recommendations = [
-            {
-                "job": job,
-                "match_score": 0,
-                "recommended": False
-            }
-            for job in jobs
-        ]
+    recommendations.sort(
+        key=lambda item: item["match_score"],
+        reverse=True
+    )
 
     return render_template(
         "jobs.html",
-        jobs=jobs,
+        jobs=all_jobs,
         recommendations=recommendations,
-        assessment=assessment
+        assessment=record
     )
+
 
 @app.route("/job-details/<int:job_id>")
 def job_details(job_id):
@@ -717,16 +685,11 @@ def job_details(job_id):
         return redirect("/login")
 
     job = Job.query.get_or_404(job_id)
-
-    return render_template(
-        "job_details.html",
-        job=job
-    )
+    return render_template("job_details.html", job=job)
 
 
 @app.route("/my-applications")
 def my_applications():
-
     if "user_id" not in session:
         return redirect("/login")
 
@@ -743,30 +706,90 @@ def my_applications():
         applications=applications
     )
 
+
+@app.route("/apply/<int:job_id>", methods=["POST"])
+def apply_job(job_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    job = Job.query.get_or_404(job_id)
+
+    existing = Application.query.filter_by(
+        user_id=session["user_id"],
+        job_id=job.id
+    ).first()
+
+    if existing:
+        return "You have already applied for this job!"
+
+    application = Application(
+        user_id=session["user_id"],
+        job_id=job.id
+    )
+
+    db.session.add(application)
+    db.session.commit()
+
+    return redirect("/jobs")
+
+
+@app.route("/delete-application/<int:application_id>", methods=["POST"])
+def delete_application(application_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    application = Application.query.filter_by(
+        id=application_id,
+        user_id=session["user_id"]
+    ).first_or_404()
+
+    db.session.delete(application)
+    db.session.commit()
+
+    return redirect("/my-applications")
+
+
+@app.route("/update-application-status/<int:application_id>", methods=["POST"])
+def update_application_status(application_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    application = Application.query.filter_by(
+        id=application_id,
+        user_id=session["user_id"]
+    ).first_or_404()
+
+    new_status = request.form.get("status")
+
+    if new_status in ["Pending", "Accepted", "Rejected"]:
+        application.status = new_status
+        db.session.commit()
+
+    return redirect("/my-applications")
+
+
+# =========================
+# PROFILE
+# =========================
+
 @app.route("/profile")
 def profile():
-
     if "user_id" not in session:
         return redirect("/login")
 
     user = User.query.get_or_404(session["user_id"])
-
-    return render_template(
-        "profile.html",
-        user=user
-    )
+    return render_template("profile.html", user=user)
 
 
 @app.route("/update-profile", methods=["POST"])
 def update_profile():
-
     if "user_id" not in session:
         return redirect("/login")
 
     user = User.query.get_or_404(session["user_id"])
 
     full_name = request.form.get("full_name", "").strip()
-    email = request.form.get("email", "").strip()
+    email = request.form.get("email", "").strip().lower()
 
     if not full_name or not email:
         return "Name and email are required.", 400
@@ -783,47 +806,14 @@ def update_profile():
     user.email = email
 
     db.session.commit()
-
     session["user_name"] = user.full_name
 
     return redirect("/profile")
 
-@app.route("/delete-application/<int:application_id>", methods=["POST"])
-def delete_application(application_id):
 
-    if "user_id" not in session:
-        return redirect("/login")
-
-    application = Application.query.filter_by(
-        id=application_id,
-        user_id=session["user_id"]
-    ).first_or_404()
-
-    db.session.delete(application)
-    db.session.commit()
-
-    return redirect("/my-applications")
-
-@app.route("/update-application-status/<int:application_id>", methods=["POST"])
-def update_application_status(application_id):
-
-    if "user_id" not in session:
-        return redirect("/login")
-
-    application = Application.query.filter_by(
-        id=application_id,
-        user_id=session["user_id"]
-    ).first_or_404()
-
-    new_status = request.form.get("status")
-
-    allowed_statuses = ["Pending", "Accepted", "Rejected"]
-
-    if new_status in allowed_statuses:
-        application.status = new_status
-        db.session.commit()
-
-    return redirect("/my-applications")
+# =========================
+# ACCESSIBILITY SETTINGS
+# =========================
 
 @app.route("/accessibility-settings", methods=["GET", "POST"])
 def accessibility_settings():
@@ -835,15 +825,15 @@ def accessibility_settings():
     ).first()
 
     if not settings:
-        settings = AccessibilitySettings(
-            user_id=session["user_id"]
-        )
+        settings = AccessibilitySettings(user_id=session["user_id"])
         db.session.add(settings)
         db.session.commit()
 
     if request.method == "POST":
         settings.simple_interface = "simple_interface" in request.form
-        settings.sensory_friendly_mode = "sensory_friendly_mode" in request.form
+        settings.sensory_friendly_mode = (
+            "sensory_friendly_mode" in request.form
+        )
         settings.visual_guidance = "visual_guidance" in request.form
         settings.routine_support = "routine_support" in request.form
         settings.communication_style = request.form.get(
@@ -855,21 +845,24 @@ def accessibility_settings():
 
     return render_template(
         "accessibility_settings.html",
-        settings=settings 
+        settings=settings
     )
-    @app.route("/add-sample-jobs")
-    def add_sample_jobs():
 
-      if "user_id" not in session:
+
+# =========================
+# SAMPLE JOB LINKS
+# =========================
+
+@app.route("/add-sample-jobs")
+def add_sample_jobs():
+    if "user_id" not in session:
         return redirect("/login")
 
     job_links = {
         "Python Developer Intern":
             "https://jobs.abmegypt.net/job/?id=63",
-
         "Junior Data Analyst":
             "https://www.drjobpro.com/egypt/jobs/junior-data-analyst-cairo-maxab-MTXLE45J270YZVK",
-
         "Engineering Trainee":
             "https://www.hitachienergy.com/careers/open-jobs/details/JID3-206669"
     }
@@ -885,165 +878,12 @@ def accessibility_settings():
                 updated_count += 1
 
         db.session.commit()
-
         return f"Updated {updated_count} existing jobs successfully!"
 
     except Exception:
         db.session.rollback()
         app.logger.exception("Updating job links failed")
-        return "Could not update job links."
-
-@app.route("/apply/<int:job_id>", methods=["POST"])
-def apply_job(job_id):
-
-    if "user_id" not in session:
-        return redirect("/login")
-
-    job = Job.query.get_or_404(job_id)
-
-    existing_application = Application.query.filter_by(
-        user_id=session["user_id"],
-        job_id=job.id
-    ).first()
-
-    if existing_application:
-        return "You have already applied for this job!"
-
-    new_application = Application(
-        user_id=session["user_id"],
-        job_id=job.id
-    )
-
-    db.session.add(new_application)
-    db.session.commit()
-
-    return redirect("/jobs")
-@app.route("/save_assessment", methods=["POST"])
-def save_assessment():
-    if "user_id" not in session:
-        return jsonify({"message": "Please login first."}), 401
-
-    try:
-        data = request.get_json()
-
-        python_score = int(data.get("python"))
-        computer_score = int(data.get("computer"))
-        english_score = int(data.get("english"))
-        problem_solving_score = int(data.get("problem_solving"))
-        career_interest = data.get("career", "").strip()
-
-        scores = [
-            python_score,
-            computer_score,
-            english_score,
-            problem_solving_score
-        ]
-
-        if any(score < 1 or score > 5 for score in scores):
-            return jsonify({"message": "Scores must be between 1 and 5."}), 400
-
-        if not career_interest:
-            return jsonify({"message": "Please select a career field."}), 400
-
-        average = sum(scores) / len(scores)
-
-        assessment = Assessment(
-            user_id=session["user_id"],
-            python_score=python_score,
-            computer_score=computer_score,
-            english_score=english_score,
-            problem_solving_score=problem_solving_score,
-            career_interest=career_interest,
-            average_score=average
-        )
-
-        db.session.add(assessment)
-        db.session.commit()
-
-        return jsonify({
-            "message": "Assessment saved successfully!",
-            "average": round(average, 2)
-        }), 200
-
-    except (ValueError, TypeError):
-        return jsonify({"message": "Please enter valid scores."}), 400
-
-    except Exception as error:
-        db.session.rollback()
-        print("Assessment Error:", error)
-        return jsonify({"message": "Could not save assessment."}), 500
-
-# Run Application
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        
-        print("TOTAL ASSESSMENTS:", Assessment.query.count())
-
-        print(
-            "YOUR ASSESSMENTS:",
-        )
-        
-@app.route("/routine-support", methods=["GET", "POST"])
-def routine_support():
-    if "user_id" not in session:
-        return redirect("/login")
-
-    if request.method == "POST":
-        title = request.form.get("title")
-        description = request.form.get("description")
-
-        if title:
-            new_task = RoutineTask(
-                user_id=session["user_id"],
-                title=title,
-                description=description
-            )
-
-            db.session.add(new_task)
-            db.session.commit()
-
-        return redirect("/routine-support")
-
-    tasks = RoutineTask.query.filter_by(
-        user_id=session["user_id"]
-    ).order_by(RoutineTask.created_at.desc()).all()
-
-    return render_template(
-        "routine_support.html",
-        tasks=tasks
-    )
-
-@app.route("/complete-task/<int:task_id>", methods=["POST"])
-def complete_task(task_id):
-    if "user_id" not in session:
-        return redirect("/login")
-
-    task = RoutineTask.query.filter_by(
-        id=task_id,
-        user_id=session["user_id"]
-    ).first_or_404()
-
-    task.is_completed = not task.is_completed
-
-    db.session.commit()
-
-    return redirect("/routine-support")
-
-@app.route("/delete-task/<int:task_id>", methods=["POST"])
-def delete_task(task_id):
-    if "user_id" not in session:
-        return redirect("/login")
-
-    task = RoutineTask.query.filter_by(
-        id=task_id,
-        user_id=session["user_id"]
-    ).first_or_404()
-
-    db.session.delete(task)
-    db.session.commit()
-
-    return redirect("/routine-support")
+        return "Could not update job links.", 500
 
 
 @app.route("/add-more-jobs")
@@ -1105,7 +945,7 @@ def add_more_jobs():
             "work_type": "Hybrid",
             "location": "United Arab Emirates",
             "level": "Entry Level",
-            "application_link": "https://www.linkedin.com/jobs/search/?keywords=Junior%20Data%20Analyst&location=United%20Arab%20Emirates"
+            "application_link": "https://www.linkedin.com/jobs/search/?keywords=Junior%20Data%20Analyst&location=United%20Arab Emirates"
         }
     ]
 
@@ -1122,24 +962,98 @@ def add_more_jobs():
                 existing_job.application_link = item["application_link"]
                 continue
 
-            job = Job(**item)
-            db.session.add(job)
+            db.session.add(Job(**item))
             added_count += 1
 
         db.session.commit()
-
         return f"Successfully added {added_count} new jobs!"
 
     except Exception:
         db.session.rollback()
         app.logger.exception("Adding new jobs failed")
-        return "Could not add new jobs. Check the terminal."
-        # Ensure database tables are created
-with app.app_context():
-    db.create_all()
+        return "Could not add new jobs. Check the server logs.", 500
 
 
-# Run Application
+# =========================
+# ROUTINE SUPPORT
+# =========================
+
+@app.route("/routine-support", methods=["GET", "POST"])
+def routine_support():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if title:
+            task = RoutineTask(
+                user_id=session["user_id"],
+                title=title,
+                description=description
+            )
+            db.session.add(task)
+            db.session.commit()
+
+        return redirect("/routine-support")
+
+    tasks = RoutineTask.query.filter_by(
+        user_id=session["user_id"]
+    ).order_by(RoutineTask.created_at.desc()).all()
+
+    return render_template("routine_support.html", tasks=tasks)
+
+
+@app.route("/complete-task/<int:task_id>", methods=["POST"])
+def complete_task(task_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    task = RoutineTask.query.filter_by(
+        id=task_id,
+        user_id=session["user_id"]
+    ).first_or_404()
+
+    task.is_completed = not task.is_completed
+    db.session.commit()
+
+    return redirect("/routine-support")
+
+
+@app.route("/delete-task/<int:task_id>", methods=["POST"])
+def delete_task(task_id):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    task = RoutineTask.query.filter_by(
+        id=task_id,
+        user_id=session["user_id"]
+    ).first_or_404()
+
+    db.session.delete(task)
+    db.session.commit()
+
+    return redirect("/routine-support")
+
+
+# =========================
+# LOGOUT AND LOCAL STARTUP
+# =========================
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
+
+
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+        print("Database tables are ready.")
+        print("TOTAL ASSESSMENTS:", Assessment.query.count())
+
     app.run(debug=True)
+
+
 
