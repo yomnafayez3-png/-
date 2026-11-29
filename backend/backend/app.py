@@ -1,4 +1,3 @@
-
 import os
 
 from dotenv import load_dotenv
@@ -25,13 +24,10 @@ if database_url:
     database_url = database_url.replace(
         "postgres://", "postgresql://", 1
     )
-
     database_url = database_url.replace(
         "postgresql://", "postgresql+psycopg2://", 1
     )
-
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-
 else:
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         "sqlite:///" + os.path.join(
