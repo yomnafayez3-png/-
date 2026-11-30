@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Opportunities - Wajehni</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #245b80;
+            text-align: center;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 22px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+
+        .job-card h2 {
+            color: #245b80;
+            margin-top: 0;
+        }
+
+        .match {
+            color: #16804a;
+            font-weight: bold;
+        }
+
+        .details {
+            line-height: 1.8;
+        }
+
+        a.button {
+            display: inline-block;
+            background: #245b80;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin: 6px 5px 0 0;
+        }
+
+        a.button:hover {
+            background: #17415e;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #245b80;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Job Opportunities</h1>
+
+    <p class="intro">
+        Explore job opportunities and discover roles that match your skills.
+    </p>
+
+    {% if assessment %}
+        <p class="intro">
+            Your selected career field:
+            <strong>{{ assessment.career_interest }}</strong>
+        </p>
+    {% endif %}
+
+    {% if jobs %}
+        {% for item in recommendations %}
+            <div class="job-card">
+
+                <h2>{{ item.job.title }}</h2>
+
+                <div class="details">
+                    <p><strong>Company:</strong> {{ item.job.company }}</p>
+                    <p><strong>Field:</strong> {{ item.job.field }}</p>
+                    <p><strong>Location:</strong> {{ item.job.location or "Not specified" }}</p>
+                    <p><strong>Work Type:</strong> {{ item.job.work_type or "Not specified" }}</p>
+                    <p><strong>Level:</strong> {{ item.job.level or "Not specified" }}</p>
+                    <p><strong>Description:</strong> {{ item.job.description or "No description available." }}</p>
+                    <p><strong>Required Skills:</strong> {{ item.job.required_skills or "Not specified" }}</p>
+                </div>
+
+                <p class="match">
+                    Match Score: {{ item.match_score }}%
+                </p>
+
+                {% if item.recommended %}
+                    <p class="match">Recommended for you</p>
+                {% endif %}
+
+                <a class="button"
+                   href="{{ url_for('job_details', job_id=item.job.id) }}">
+                    View Details
+                </a>
+
+                {% if item.job.application_link %}
+                    <a class="button"
+                       href="{{ item.job.application_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Apply
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty">
+            <h2>No Jobs Available Yet</h2>
+            <p>There are currently no job opportunities to display.</p>
+        </div>
+    {% endif %}
+
+    <a class="back" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+</body>
+</html>
